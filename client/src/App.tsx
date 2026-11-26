@@ -1,12 +1,28 @@
-import './App.css'
+
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import DashboardLayout from "./layouts/DashboardLayout";
+import Dashboard from "./pages/Dashboard";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import Candidates from "./pages/Candidates";
 
 function App() {
-
   return (
-    <h1 className="text-3xl font-bold underline">
-      Hello Vite + React!
-    </h1>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route element={<DashboardLayout />}>
+          <Route path="/" element={<Dashboard />} />
+
+          <Route path="/candidates" element={<Candidates />} />
+          <Route path="/jobs" element={<PlaceholderPage />} />
+          <Route path="/interviews" element={<PlaceholderPage />} />
+          <Route path="/analytics" element={<PlaceholderPage />} />
+          <Route path="/settings" element={<PlaceholderPage />} />
+          <Route path="/help" element={<PlaceholderPage />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;
