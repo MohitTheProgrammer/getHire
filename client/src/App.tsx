@@ -1,10 +1,10 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import DashboardLayout from "./layouts/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import Candidates from "./pages/Candidates";
+import Jobs from "./pages/Jobs";
 
 function App() {
   return (
@@ -12,9 +12,8 @@ function App() {
       <Routes>
         <Route element={<DashboardLayout />}>
           <Route path="/" element={<Dashboard />} />
-
           <Route path="/candidates" element={<Candidates />} />
-          <Route path="/jobs" element={<PlaceholderPage />} />
+          <Route path="/jobs" element={<Jobs />} />
           <Route path="/interviews" element={<PlaceholderPage />} />
           <Route path="/analytics" element={<PlaceholderPage />} />
           <Route path="/settings" element={<PlaceholderPage />} />
