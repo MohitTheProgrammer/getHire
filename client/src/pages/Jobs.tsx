@@ -1,17 +1,15 @@
-
 import { useMemo, useState } from "react";
 
+import { useAppData } from "../context/AppDataContext";
 import type { Job, JobStatus } from "../types/job";
-import { initialJobs } from "../data/jobs";
-
-import JobHeader from "../components/jobs/JobHeader";
-import JobStats from "../components/jobs/jobStats";
 import JobFilters from "../components/jobs/JobFilters";
-import JobTable from "../components/jobs/JobTable";
+import JobHeader from "../components/jobs/JobHeader";
 import JobModal from "../components/jobs/JobModal";
+import JobStats from "../components/jobs/jobStats";
+import JobTable from "../components/jobs/JobTable";
 
 export default function Jobs() {
-  const [jobs, setJobs] = useState<Job[]>(initialJobs);
+  const { jobs, setJobs } = useAppData();
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All statuses");
@@ -30,12 +28,10 @@ export default function Jobs() {
         job.location.toLowerCase().includes(query) ||
         job.id.toLowerCase().includes(query);
 
-      const matchesStatus =
-        status === "All statuses" || job.status === status;
+      const matchesStatus = status === "All statuses" || job.status === status;
 
       const matchesDepartment =
-        department === "All departments" ||
-        job.department === department;
+        department === "All departments" || job.department === department;
 
       return matchesSearch && matchesStatus && matchesDepartment;
     });
@@ -53,9 +49,7 @@ export default function Jobs() {
       const exists = previous.some((item) => item.id === job.id);
 
       if (exists) {
-        return previous.map((item) =>
-          item.id === job.id ? job : item
-        );
+        return previous.map((item) => (item.id === job.id ? job : item));
       }
 
       return [job, ...previous];
@@ -72,22 +66,17 @@ export default function Jobs() {
   };
 
   // Update job status
-  const handleStatusChange = (
-    id: string,
-    newStatus: JobStatus
-  ) => {
+  const handleStatusChange = (id: string, newStatus: JobStatus) => {
     setJobs((previous) =>
       previous.map((job) =>
-        job.id === id ? { ...job, status: newStatus } : job
-      )
+        job.id === id ? { ...job, status: newStatus } : job,
+      ),
     );
   };
 
   // Delete job
   const handleDelete = (id: string) => {
-    setJobs((previous) =>
-      previous.filter((job) => job.id !== id)
-    );
+    setJobs((previous) => previous.filter((job) => job.id !== id));
   };
 
   return (

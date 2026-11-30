@@ -21,4 +21,5 @@ export interface Candidate {
   skills: string[];
   matchScore: number;
   resume?: string;
+  jobId?: string;
 }

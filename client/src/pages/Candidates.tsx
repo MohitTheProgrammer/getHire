@@ -1,13 +1,9 @@
-
 import { useMemo, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 
-import type {
-  Candidate,
-  CandidateStatus,
-} from "../types/candidate";
+import type { Candidate, CandidateStatus } from "../types/candidate";
 
-import { initialCandidates } from "../data/candidates";
+import { useAppData } from "../context/AppDataContext";
 
 import CandidateHeader from "../components/candidates/CandidateHeader";
 import CandidateStats from "../components/candidates/CandidateStats";
@@ -20,8 +16,7 @@ import AddCandidateModal from "../components/candidates/AddCandidateModal";
 type ViewMode = "table" | "pipeline";
 
 export default function Candidates() {
-  const [candidates, setCandidates] =
-    useState<Candidate[]>(initialCandidates);
+  const { candidates, setCandidates } = useAppData();
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All statuses");
@@ -29,8 +24,9 @@ export default function Candidates() {
 
   const [view, setView] = useState<ViewMode>("table");
 
-  const [selectedCandidate, setSelectedCandidate] =
-    useState<Candidate | null>(null);
+  const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(
+    null,
+  );
 
   const [addModalOpen, setAddModalOpen] = useState(false);
 
@@ -45,12 +41,9 @@ export default function Candidates() {
         candidate.role.toLowerCase().includes(query);
 
       const matchesStatus =
-        status === "All statuses" ||
-        candidate.status === status;
+        status === "All statuses" || candidate.status === status;
 
-      const matchesRole =
-        role === "All roles" ||
-        candidate.role.includes(role);
+      const matchesRole = role === "All roles" || candidate.role.includes(role);
 
       return matchesSearch && matchesStatus && matchesRole;
     });
@@ -63,30 +56,21 @@ export default function Candidates() {
   };
 
   // Update candidate
-  const handleStatusChange = (
-    id: string,
-    newStatus: CandidateStatus
-  ) => {
+  const handleStatusChange = (id: string, newStatus: CandidateStatus) => {
     setCandidates((previous) =>
       previous.map((candidate) =>
-        candidate.id === id
-          ? { ...candidate, status: newStatus }
-          : candidate
-      )
+        candidate.id === id ? { ...candidate, status: newStatus } : candidate,
+      ),
     );
 
     setSelectedCandidate((previous) =>
-      previous?.id === id
-        ? { ...previous, status: newStatus }
-        : previous
+      previous?.id === id ? { ...previous, status: newStatus } : previous,
     );
   };
 
   return (
     <div className="space-y-7">
-      <CandidateHeader
-        onAdd={() => setAddModalOpen(true)}
-      />
+      <CandidateHeader onAdd={() => setAddModalOpen(true)} />
 
       <CandidateStats candidates={candidates} />
 
