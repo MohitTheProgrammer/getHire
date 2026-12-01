@@ -4,6 +4,7 @@ import { LayoutGrid, List } from "lucide-react";
 import type { Candidate, CandidateStatus } from "../types/candidate";
 
 import { useAppData } from "../context/AppDataContext";
+import { useToast } from "../components/common/ToastProvider";
 
 import CandidateHeader from "../components/candidates/CandidateHeader";
 import CandidateStats from "../components/candidates/CandidateStats";
@@ -17,6 +18,7 @@ type ViewMode = "table" | "pipeline";
 
 export default function Candidates() {
   const { candidates, setCandidates } = useAppData();
+   const { showToast } = useToast();
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All statuses");
@@ -53,6 +55,7 @@ export default function Candidates() {
   const handleAddCandidate = (candidate: Candidate) => {
     setCandidates((previous) => [candidate, ...previous]);
     setAddModalOpen(false);
+    showToast("Candidate added successfully!", "success");
   };
 
   // Update candidate
