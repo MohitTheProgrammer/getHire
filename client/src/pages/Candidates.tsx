@@ -26,6 +26,9 @@ export default function Candidates() {
   const [deleteCandidateId, setDeleteCandidateId] = useState<string | null>(
     null,
   );
+  const [editingCandidate, setEditingCandidate] = useState<Candidate | null>(
+    null,
+  );
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All statuses");
@@ -62,12 +65,35 @@ export default function Candidates() {
   }, [candidates, search, status, role]);
 
   // Add candidate
-  const handleAddCandidate = (candidate: Candidate) => {
-    setCandidates((previous) => [candidate, ...previous]);
+  const handleSaveCandidate = (candidate: Candidate) => {
+    if (editingCandidate) {
+      setCandidates((previous) =>
+        previous.map((item) => (item.id === candidate.id ? candidate : item)),
+      );
+
+      setSelectedCandidate((previous) =>
+        previous?.id === candidate.id ? candidate : previous,
+      );
+
+      showToast("Candidate updated successfully!", "success");
+    } else {
+      setCandidates((previous) => [candidate, ...previous]);
+
+      showToast("Candidate added successfully!", "success");
+    }
 
     setAddModalOpen(false);
+    setEditingCandidate(null);
+  };
 
-    showToast("Candidate added successfully!", "success");
+  const handleOpenAdd = () => {
+    setEditingCandidate(null);
+    setAddModalOpen(true);
+  };
+
+  const handleOpenEdit = (candidate: Candidate) => {
+    setEditingCandidate(candidate);
+    setAddModalOpen(true);
   };
 
   // Update candidate status
@@ -182,7 +208,7 @@ export default function Candidates() {
     <div className="space-y-7">
       {/* Page header */}
       <CandidateHeader
-        onAdd={() => setAddModalOpen(true)}
+        onAdd={handleOpenAdd}
         onExport={handleExportCandidates}
       />
 
@@ -253,6 +279,7 @@ export default function Candidates() {
           onSelect={setSelectedCandidate}
           onStatusChange={handleStatusChange}
           onDeleteCandidate={handleRequestDelete}
+          onEditCandidate={handleOpenEdit}
         />
       ) : (
         <CandidatePipeline
@@ -267,13 +294,18 @@ export default function Candidates() {
         candidate={selectedCandidate}
         onClose={() => setSelectedCandidate(null)}
         onStatusChange={handleStatusChange}
+        onEdit={handleOpenEdit}
       />
 
       {/* Add candidate modal */}
       <AddCandidateModal
         open={addModalOpen}
-        onClose={() => setAddModalOpen(false)}
-        onAdd={handleAddCandidate}
+        candidate={editingCandidate}
+        onClose={() => {
+          setAddModalOpen(false);
+          setEditingCandidate(null);
+        }}
+        onSave={handleSaveCandidate}
       />
 
       {/* Delete confirmation */}

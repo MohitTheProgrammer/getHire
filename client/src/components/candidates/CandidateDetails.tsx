@@ -1,4 +1,3 @@
-
 import {
   X,
   Mail,
@@ -8,23 +7,23 @@ import {
   CalendarDays,
   Sparkles,
   ExternalLink,
+  Pencil,
 } from "lucide-react";
 
-import type {
-  Candidate,
-  CandidateStatus,
-} from "../../types/candidate";
+import type { Candidate, CandidateStatus } from "../../types/candidate";
 
 interface Props {
   candidate: Candidate | null;
   onClose: () => void;
   onStatusChange: (id: string, status: CandidateStatus) => void;
+  onEdit: (candidate: Candidate) => void;
 }
 
 export default function CandidateDetails({
   candidate,
   onClose,
   onStatusChange,
+  onEdit,
 }: Props) {
   if (!candidate) return null;
 
@@ -36,17 +35,27 @@ export default function CandidateDetails({
             <p className="text-sm font-semibold text-white">
               Candidate profile
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
-              {candidate.id}
-            </p>
+            <p className="mt-1 text-xs text-zinc-500">{candidate.id}</p>
           </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onEdit(candidate)}
+              className="flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-2 text-xs text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+            >
+              <Pencil size={14} />
+              Edit
+            </button>
 
-          <button
-            onClick={onClose}
-            className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white"
-          >
-            <X size={20} />
-          </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close candidate profile"
+              className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+            >
+              <X size={20} />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 space-y-7 overflow-y-auto p-6">
@@ -59,9 +68,7 @@ export default function CandidateDetails({
               {candidate.name}
             </h2>
 
-            <p className="mt-1 text-sm text-zinc-400">
-              {candidate.role}
-            </p>
+            <p className="mt-1 text-sm text-zinc-400">{candidate.role}</p>
 
             <div className="mt-4 flex justify-center">
               <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400">
@@ -81,10 +88,7 @@ export default function CandidateDetails({
             <select
               value={candidate.status}
               onChange={(e) =>
-                onStatusChange(
-                  candidate.id,
-                  e.target.value as CandidateStatus
-                )
+                onStatusChange(candidate.id, e.target.value as CandidateStatus)
               }
               className="w-full rounded-lg border border-zinc-700 bg-[#09090b] p-3 text-sm text-zinc-200 outline-none focus:border-violet-500"
             >
@@ -119,9 +123,7 @@ export default function CandidateDetails({
                 return (
                   <div key={item.value} className="flex items-center gap-3">
                     <Icon size={17} className="text-zinc-500" />
-                    <span className="text-sm text-zinc-300">
-                      {item.value}
-                    </span>
+                    <span className="text-sm text-zinc-300">{item.value}</span>
                   </div>
                 );
               })}
@@ -146,20 +148,17 @@ export default function CandidateDetails({
                 <CalendarDays size={17} className="mb-3 text-violet-400" />
                 <p className="text-xs text-zinc-500">Applied on</p>
                 <p className="mt-1 text-sm font-semibold text-zinc-200">
-                  {new Date(candidate.appliedDate).toLocaleDateString(
-                    "en-IN",
-                    { day: "2-digit", month: "short", year: "numeric" }
-                  )}
+                  {new Date(candidate.appliedDate).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
                 </p>
               </div>
             </div>
 
-            <p className="mt-4 text-xs text-zinc-500">
-              Previous company
-            </p>
-            <p className="mt-1 text-sm text-zinc-200">
-              {candidate.company}
-            </p>
+            <p className="mt-4 text-xs text-zinc-500">Previous company</p>
+            <p className="mt-1 text-sm text-zinc-200">{candidate.company}</p>
           </section>
 
           <section>

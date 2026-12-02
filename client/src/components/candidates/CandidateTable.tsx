@@ -1,7 +1,6 @@
-
 import { useState } from "react";
 import {
-  MoreHorizontal,
+  Pencil,
   ArrowUpRight,
   MapPin,
   BriefcaseBusiness,
@@ -17,6 +16,7 @@ interface Props {
   onSelect: (candidate: Candidate) => void;
   onStatusChange: (id: string, status: CandidateStatus) => void;
   onDeleteCandidate: (id: string) => void;
+  onEditCandidate: (candidate: Candidate) => void;
 }
 
 const statusStyles: Record<CandidateStatus, string> = {
@@ -33,6 +33,7 @@ export default function CandidateTable({
   onSelect,
   onStatusChange,
   onDeleteCandidate,
+  onEditCandidate,
 }: Props) {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
 
@@ -131,16 +132,13 @@ export default function CandidateTable({
                   </div>
                 </td>
 
-                <td
-                  className="px-5 py-4"
-                  onClick={(e) => e.stopPropagation()}
-                >
+                <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
                   <select
                     value={candidate.status}
                     onChange={(e) =>
                       onStatusChange(
                         candidate.id,
-                        e.target.value as CandidateStatus
+                        e.target.value as CandidateStatus,
                       )
                     }
                     className={`rounded-full border px-2.5 py-1.5 text-[11px] font-medium outline-none ${statusStyles[candidate.status]} bg-[#111114]`}
@@ -154,14 +152,11 @@ export default function CandidateTable({
                 </td>
 
                 <td className="px-5 py-4 text-xs text-zinc-400">
-                  {new Date(candidate.appliedDate).toLocaleDateString(
-                    "en-IN",
-                    {
-                      day: "2-digit",
-                      month: "short",
-                      year: "numeric",
-                    }
-                  )}
+                  {new Date(candidate.appliedDate).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
                 </td>
 
                 {/* Actions */}
@@ -171,16 +166,14 @@ export default function CandidateTable({
                 >
                   <button
                     type="button"
-                    aria-label={`Actions for ${candidate.name}`}
-                    aria-expanded={activeMenu === candidate.id}
-                    onClick={() =>
-                      setActiveMenu((previous) =>
-                        previous === candidate.id ? null : candidate.id
-                      )
-                    }
-                    className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-800 hover:text-white"
+                    onClick={() => {
+                      onEditCandidate(candidate);
+                      setActiveMenu(null);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
                   >
-                    <MoreHorizontal size={17} />
+                    <Pencil size={14} />
+                    Edit candidate
                   </button>
 
                   {activeMenu === candidate.id && (
