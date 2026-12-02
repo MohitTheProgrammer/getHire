@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import type { Candidate, CandidateStatus } from "../../types/candidate";
+import EmptyState from "../common/EmptyState";
 
 interface Props {
   candidates: Candidate[];
@@ -43,6 +44,15 @@ export default function CandidatePipeline({
 }: Props) {
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [activeStage, setActiveStage] = useState<CandidateStatus | null>(null);
+
+  if (candidates.length === 0) {
+    return (
+      <EmptyState
+        title="Your pipeline is empty"
+        description="Add a candidate to start organizing applicants by hiring stage."
+      />
+    );
+  }
 
   const handleDragStart = (e: React.DragEvent<HTMLDivElement>, id: string) => {
     setDraggedId(id);

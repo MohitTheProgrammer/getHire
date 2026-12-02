@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   X,
   Mail,
@@ -25,13 +25,8 @@ export default function InterviewDetails({
   onClose,
   onUpdate,
 }: Props) {
-  const [rating, setRating] = useState(0);
-  const [feedback, setFeedback] = useState("");
-
-  useEffect(() => {
-    setRating(interview?.rating ?? 0);
-    setFeedback(interview?.feedback ?? "");
-  }, [interview]);
+  const [rating, setRating] = useState(interview?.rating ?? 0);
+  const [feedback, setFeedback] = useState(interview?.feedback ?? "");
 
   if (!interview) return null;
 

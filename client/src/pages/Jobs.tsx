@@ -7,9 +7,12 @@ import JobHeader from "../components/jobs/JobHeader";
 import JobModal from "../components/jobs/JobModal";
 import JobStats from "../components/jobs/jobStats";
 import JobTable from "../components/jobs/JobTable";
+import ConfirmDialog from "../components/common/ConfirmDialog";
+import { useToast } from "../components/common/ToastProvider";
 
 export default function Jobs() {
   const { jobs, setJobs } = useAppData();
+  const { showToast } = useToast();
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("All statuses");
@@ -17,6 +20,7 @@ export default function Jobs() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
+  const [deleteJobId, setDeleteJobId] = useState<string | null>(null);
 
   // Search and filters
   const filteredJobs = useMemo(() => {
@@ -75,8 +79,12 @@ export default function Jobs() {
   };
 
   // Delete job
-  const handleDelete = (id: string) => {
-    setJobs((previous) => previous.filter((job) => job.id !== id));
+  const handleDelete = () => {
+    if (!deleteJobId) return;
+
+    setJobs((previous) => previous.filter((job) => job.id !== deleteJobId));
+    setDeleteJobId(null);
+    showToast("Job opening deleted successfully.", "success");
   };
 
   return (
@@ -98,10 +106,11 @@ export default function Jobs() {
         jobs={filteredJobs}
         onEdit={handleEdit}
         onStatusChange={handleStatusChange}
-        onDelete={handleDelete}
+        onDelete={setDeleteJobId}
       />
 
       <JobModal
+        key={`${modalOpen ? "open" : "closed"}-${selectedJob?.id ?? "new"}`}
         open={modalOpen}
         job={selectedJob}
         onClose={() => {
@@ -109,6 +118,15 @@ export default function Jobs() {
           setSelectedJob(null);
         }}
         onSave={handleSave}
+      />
+
+      <ConfirmDialog
+        isOpen={deleteJobId !== null}
+        onClose={() => setDeleteJobId(null)}
+        onConfirm={handleDelete}
+        title="Delete job opening?"
+        description={`${jobs.find((job) => job.id === deleteJobId)?.title ?? "This job"} will be removed from your workspace. This action cannot be undone.`}
+        confirmText="Delete job"
       />
     </div>
   );

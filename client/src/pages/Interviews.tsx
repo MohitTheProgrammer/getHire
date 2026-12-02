@@ -3,12 +3,7 @@ import { CalendarDays, List } from "lucide-react";
 
 import type { Interview, InterviewStatus } from "../types/interview";
 
-import { initialCandidates } from "../data/candidates";
-import { initialJobs } from "../data/jobs";
-
 import { useAppData } from "../context/AppDataContext";
-
-// Inside Interviews component:
 
 import InterviewHeader from "../components/interviews/InterviewHeader";
 import InterviewStats from "../components/interviews/InterviewStats";
@@ -155,15 +150,17 @@ export default function Interviews() {
 
       {/* Schedule modal */}
       <InterviewModal
+        key={modalOpen ? "open" : "closed"}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSave={handleCreate}
-        candidates={initialCandidates}
-        jobs={initialJobs}
+        candidates={candidates}
+        jobs={jobs}
       />
 
       {/* Details and feedback drawer */}
       <InterviewDetails
+        key={selectedInterview?.id ?? "no-interview"}
         interview={selectedInterview}
         onClose={() => setSelectedInterview(null)}
         onUpdate={handleUpdate}

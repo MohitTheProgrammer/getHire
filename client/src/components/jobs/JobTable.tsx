@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import type { Job, JobStatus } from "../../types/job";
+import EmptyState from "../common/EmptyState";
 
 interface Props {
   jobs: Job[];
@@ -31,6 +32,15 @@ export default function JobTable({
   onDelete,
 }: Props) {
   const [menuId, setMenuId] = useState<string | null>(null);
+
+  if (jobs.length === 0) {
+    return (
+      <EmptyState
+        title="No jobs found"
+        description="Try adjusting your filters or create a new job opening."
+      />
+    );
+  }
 
   const formatSalary = (amount: number) => `₹${(amount / 100000).toFixed(1)}L`;
 
@@ -175,9 +185,7 @@ export default function JobTable({
 
                         <button
                           onClick={() => {
-                            if (window.confirm(`Delete ${job.title}?`)) {
-                              onDelete(job.id);
-                            }
+                            onDelete(job.id);
                             setMenuId(null);
                           }}
                           className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-red-400 hover:bg-red-500/10"

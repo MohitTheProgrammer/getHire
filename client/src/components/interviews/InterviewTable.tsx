@@ -1,6 +1,7 @@
 import { CalendarDays, Clock, MoreHorizontal, Star } from "lucide-react";
 
 import type { Interview, InterviewStatus } from "../../types/interview";
+import EmptyState from "../common/EmptyState";
 
 interface Props {
   interviews: Interview[];
@@ -19,6 +20,15 @@ export default function InterviewTable({
   onSelect,
   onStatusChange,
 }: Props) {
+  if (interviews.length === 0) {
+    return (
+      <EmptyState
+        title="No interviews found"
+        description="Try adjusting your filters or schedule an interview."
+      />
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-800 bg-[#111114]">
       <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">

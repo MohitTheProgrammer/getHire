@@ -1,20 +1,22 @@
 
+import { useState } from "react";
 import {
   MoreHorizontal,
   ArrowUpRight,
   MapPin,
   BriefcaseBusiness,
+  Eye,
+  Trash2,
 } from "lucide-react";
 
-import type {
-  Candidate,
-  CandidateStatus,
-} from "../../types/candidate";
+import type { Candidate, CandidateStatus } from "../../types/candidate";
+import EmptyState from "../common/EmptyState";
 
 interface Props {
   candidates: Candidate[];
   onSelect: (candidate: Candidate) => void;
   onStatusChange: (id: string, status: CandidateStatus) => void;
+  onDeleteCandidate: (id: string) => void;
 }
 
 const statusStyles: Record<CandidateStatus, string> = {
@@ -30,7 +32,19 @@ export default function CandidateTable({
   candidates,
   onSelect,
   onStatusChange,
+  onDeleteCandidate,
 }: Props) {
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+
+  if (candidates.length === 0) {
+    return (
+      <EmptyState
+        title="No candidates found"
+        description="Try adjusting your search or filters to see candidates."
+      />
+    );
+  }
+
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-800 bg-[#111114]">
       <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-4">
@@ -94,9 +108,7 @@ export default function CandidateTable({
                 </td>
 
                 <td className="px-5 py-4">
-                  <p className="text-sm text-zinc-300">
-                    {candidate.role}
-                  </p>
+                  <p className="text-sm text-zinc-300">{candidate.role}</p>
                   <p className="mt-1 flex items-center gap-1 text-xs text-zinc-500">
                     <MapPin size={12} />
                     {candidate.location}
@@ -119,7 +131,10 @@ export default function CandidateTable({
                   </div>
                 </td>
 
-                <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
+                <td
+                  className="px-5 py-4"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <select
                     value={candidate.status}
                     onChange={(e) =>
@@ -141,20 +156,71 @@ export default function CandidateTable({
                 <td className="px-5 py-4 text-xs text-zinc-400">
                   {new Date(candidate.appliedDate).toLocaleDateString(
                     "en-IN",
-                    { day: "2-digit", month: "short", year: "numeric" }
+                    {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                    }
                   )}
                 </td>
 
-                <td className="px-5 py-4">
+                {/* Actions */}
+                <td
+                  className="relative px-5 py-4"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelect(candidate);
-                    }}
+                    type="button"
+                    aria-label={`Actions for ${candidate.name}`}
+                    aria-expanded={activeMenu === candidate.id}
+                    onClick={() =>
+                      setActiveMenu((previous) =>
+                        previous === candidate.id ? null : candidate.id
+                      )
+                    }
                     className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-800 hover:text-white"
                   >
                     <MoreHorizontal size={17} />
                   </button>
+
+                  {activeMenu === candidate.id && (
+                    <>
+                      <button
+                        type="button"
+                        aria-label="Close action menu"
+                        className="fixed inset-0 z-40 cursor-default"
+                        onClick={() => setActiveMenu(null)}
+                      />
+
+                      <div className="absolute right-5 top-12 z-50 w-44 rounded-xl border border-zinc-700 bg-[#18181b] p-1.5 shadow-xl">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelect(candidate);
+                            setActiveMenu(null);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
+                        >
+                          <Eye size={14} />
+                          View details
+                        </button>
+
+                        <div className="my-1 border-t border-zinc-800" />
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onDeleteCandidate(candidate.id);
+                            setActiveMenu(null);
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-red-400 transition hover:bg-red-500/10"
+                        >
+                          <Trash2 size={14} />
+                          Delete candidate
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </td>
               </tr>
             ))}

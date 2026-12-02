@@ -55,6 +55,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Context hooks are intentionally exported alongside their provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAppData() {
   const context = useContext(AppDataContext);
 

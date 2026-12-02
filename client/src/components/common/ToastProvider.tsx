@@ -63,12 +63,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    const activeTimers = timers.current;
+
     return () => {
-      timers.current.forEach((timer) => {
+      activeTimers.forEach((timer) => {
         window.clearTimeout(timer);
       });
 
-      timers.current.clear();
+      activeTimers.clear();
     };
   }, []);
 
@@ -90,6 +92,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Context hooks are intentionally exported alongside their provider.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useToast() {
   const context = useContext(ToastContext);
 

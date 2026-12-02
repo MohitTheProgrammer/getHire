@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { BriefcaseBusiness, X, Plus, Trash2 } from "lucide-react";
 
 import type { Job, EmploymentType, WorkMode, JobStatus } from "../../types/job";
@@ -24,14 +24,9 @@ const emptyForm = {
   status: "Draft" as JobStatus,
 };
 
-export default function JobModal({ open, job, onClose, onSave }: Props) {
-  const [form, setForm] = useState(emptyForm);
-
-  useEffect(() => {
-    if (!open) return;
-
-    if (job) {
-      setForm({
+const formFromJob = (job: Job | null) =>
+  job
+    ? {
         title: job.title,
         department: job.department,
         location: job.location,
@@ -43,11 +38,11 @@ export default function JobModal({ open, job, onClose, onSave }: Props) {
         description: job.description,
         requirements: job.requirements.length ? [...job.requirements] : [""],
         status: job.status,
-      });
-    } else {
-      setForm(emptyForm);
-    }
-  }, [open, job]);
+      }
+    : { ...emptyForm, requirements: [...emptyForm.requirements] };
+
+export default function JobModal({ open, job, onClose, onSave }: Props) {
+  const [form, setForm] = useState(() => formFromJob(job));
 
   if (!open) return null;
 

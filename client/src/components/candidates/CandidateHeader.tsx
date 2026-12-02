@@ -3,9 +3,10 @@ import { Plus, Users, Download } from "lucide-react";
 
 interface Props {
   onAdd: () => void;
+  onExport: () => void;
 }
 
-export default function CandidateHeader({ onAdd }: Props) {
+export default function CandidateHeader({ onAdd, onExport }: Props) {
   return (
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
       <div>
@@ -24,7 +25,11 @@ export default function CandidateHeader({ onAdd }: Props) {
       </div>
 
       <div className="flex gap-2">
-        <button className="flex items-center gap-2 rounded-lg border border-zinc-800 px-4 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-800">
+        <button
+          type="button"
+          onClick={onExport}
+          className="flex items-center gap-2 rounded-lg border border-zinc-800 px-4 py-2.5 text-sm text-zinc-300 transition hover:bg-zinc-800"
+        >
           <Download size={16} />
           <span className="hidden sm:inline">Export</span>
         </button>

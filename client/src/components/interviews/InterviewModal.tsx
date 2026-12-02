@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CalendarPlus, X } from "lucide-react";
 
 import type {
@@ -42,10 +42,6 @@ export default function InterviewModal({
   jobs,
 }: Props) {
   const [form, setForm] = useState(initialForm);
-
-  useEffect(() => {
-    if (open) setForm(initialForm);
-  }, [open]);
 
   if (!open) return null;
 
