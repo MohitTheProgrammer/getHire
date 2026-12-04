@@ -5,6 +5,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import authRoutes from "./routes/auth.routes.js";
 import candidateRoutes from "./routes/candidate.routes.js";
+import jobRoutes from "./routes/job.routes.js";
+import interviewRoutes from "./routes/interview.routes.js";
 
 const app = express();
 
@@ -26,6 +28,8 @@ if (process.env.NODE_ENV !== "production") {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/candidates", candidateRoutes);
+app.use("/api/jobs", jobRoutes);
+app.use("/api/interviews", interviewRoutes);
 
 // Health check
 app.get("/api/health", (_req, res) => {
