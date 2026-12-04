@@ -1,10 +1,10 @@
-
 import type { Interview } from "../types/interview";
 
 export const initialInterviews: Interview[] = [
   {
     id: "INT-001",
     candidateId: "CAN-001",
+    jobId: null,
     candidateName: "Alex Morgan",
     candidateEmail: "alex.morgan@email.com",
     jobTitle: "Senior React Developer",
@@ -24,6 +24,7 @@ export const initialInterviews: Interview[] = [
   {
     id: "INT-002",
     candidateId: "CAN-002",
+    jobId: null,
     candidateName: "Sarah Wilson",
     candidateEmail: "sarah.w@email.com",
     jobTitle: "Product Designer",
@@ -43,6 +44,7 @@ export const initialInterviews: Interview[] = [
   {
     id: "INT-003",
     candidateId: "CAN-003",
+    jobId: null,
     candidateName: "James Cooper",
     candidateEmail: "james.c@email.com",
     jobTitle: "Backend Developer",
@@ -62,6 +64,7 @@ export const initialInterviews: Interview[] = [
   {
     id: "INT-004",
     candidateId: "CAN-004",
+    jobId: null,
     candidateName: "Emily Parker",
     candidateEmail: "emily.p@email.com",
     jobTitle: "UI/UX Designer",
@@ -81,6 +84,7 @@ export const initialInterviews: Interview[] = [
   {
     id: "INT-005",
     candidateId: "CAN-005",
+    jobId: null,
     candidateName: "Daniel Brown",
     candidateEmail: "daniel.b@email.com",
     jobTitle: "Full Stack Developer",
