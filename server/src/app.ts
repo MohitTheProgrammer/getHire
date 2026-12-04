@@ -4,6 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import authRoutes from "./routes/auth.routes.js";
+import candidateRoutes from "./routes/candidate.routes.js";
 
 const app = express();
 
@@ -24,6 +25,7 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 app.use("/api/auth", authRoutes);
+app.use("/api/candidates", candidateRoutes);
 
 // Health check
 app.get("/api/health", (_req, res) => {
@@ -33,7 +35,6 @@ app.get("/api/health", (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
-
 
 // Unknown routes
 app.use((_req, res) => {
