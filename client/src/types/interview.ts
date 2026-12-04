@@ -17,8 +17,9 @@ export type InterviewRound =
   | "Final Round";
 
 export interface Interview {
-  id: string;
+   id: string;
   candidateId: string;
+  jobId: string | null;
   candidateName: string;
   candidateEmail: string;
   jobTitle: string;

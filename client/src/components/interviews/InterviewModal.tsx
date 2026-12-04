@@ -68,6 +68,7 @@ export default function InterviewModal({
     if (!selectedJob) return;
 
     const interview: Interview = {
+      jobId: selectedJob.id,
       id: `INT-${Date.now()}`,
       candidateId: selectedCandidate.id,
       candidateName: selectedCandidate.name,
