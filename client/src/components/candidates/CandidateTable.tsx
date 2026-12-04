@@ -6,6 +6,7 @@ import {
   BriefcaseBusiness,
   Eye,
   Trash2,
+  MoreHorizontal,
 } from "lucide-react";
 
 import type { Candidate, CandidateStatus } from "../../types/candidate";
@@ -164,17 +165,31 @@ export default function CandidateTable({
                   className="relative px-5 py-4"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onEditCandidate(candidate);
-                      setActiveMenu(null);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-zinc-300 transition hover:bg-zinc-800 hover:text-white"
-                  >
-                    <Pencil size={14} />
-                    Edit candidate
-                  </button>
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onEditCandidate(candidate)}
+                      title="Edit candidate"
+                      className="rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                    >
+                      <Pencil size={15} />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActiveMenu((current) =>
+                          current === candidate.id ? null : candidate.id,
+                        )
+                      }
+                      title="More actions"
+                      aria-label={`More actions for ${candidate.name}`}
+                      aria-expanded={activeMenu === candidate.id}
+                      className="rounded-lg p-2 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+                    >
+                      <MoreHorizontal size={18} />
+                    </button>
+                  </div>
 
                   {activeMenu === candidate.id && (
                     <>
@@ -185,7 +200,7 @@ export default function CandidateTable({
                         onClick={() => setActiveMenu(null)}
                       />
 
-                      <div className="absolute right-5 top-12 z-50 w-44 rounded-xl border border-zinc-700 bg-[#18181b] p-1.5 shadow-xl">
+                      <div className="absolute right-5 bottom-full z-50 mb-2 w-48 rounded-xl border border-zinc-700 bg-[#18181b] p-1.5 shadow-2xl">
                         <button
                           type="button"
                           onClick={() => {
