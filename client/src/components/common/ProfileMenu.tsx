@@ -1,22 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  User,
-  Settings,
-  CircleHelp,
-  LogOut,
-  ChevronDown,
-} from "lucide-react";
+import { User, Settings, CircleHelp, LogOut, ChevronDown } from "lucide-react";
+
+import { useAuth } from "../../context/AuthContext";
 
 const ProfileMenu = () => {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-
-  const profile = {
-    name: "Alex Morgan",
-    email: "alex@company.com",
-    role: "Recruitment Manager",
-  };
+  const { user, logout } = useAuth();
 
   const goTo = (path: string) => {
     setOpen(false);
@@ -24,18 +15,18 @@ const ProfileMenu = () => {
   };
 
   const handleSignOut = () => {
+    logout();
     setOpen(false);
-
-    const confirmed = window.confirm(
-      "Sign out is a demo action. Authentication has not been connected yet. Continue?"
-    );
-
-    if (confirmed) {
-      window.alert(
-        "There is no active authentication session to sign out from yet."
-      );
-    }
+    navigate("/login", { replace: true });
   };
+
+  const initials =
+    user?.name
+      ?.split(" ")
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "U";
 
   return (
     <div className="relative">
@@ -46,15 +37,15 @@ const ProfileMenu = () => {
         className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-zinc-800"
       >
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/20 text-sm font-semibold text-violet-300">
-          AM
+          {initials}
         </div>
 
         <div className="hidden text-left lg:block">
           <p className="text-sm font-medium text-white">
-            {profile.name}
+            {user?.name || "User"}
           </p>
           <p className="text-[11px] text-zinc-500">
-            {profile.role}
+            {user?.role || "Recruiter"}
           </p>
         </div>
 
@@ -77,12 +68,10 @@ const ProfileMenu = () => {
 
           <div className="absolute right-0 top-full z-50 mt-3 w-64 overflow-hidden rounded-2xl border border-zinc-800 bg-[#151518] shadow-2xl">
             <div className="border-b border-zinc-800 p-4">
-              <p className="font-medium text-white">{profile.name}</p>
-              <p className="mt-1 text-xs text-zinc-500">
-                {profile.email}
-              </p>
+              <p className="font-medium text-white">{user?.name}</p>
+              <p className="mt-1 text-xs text-zinc-500">{user?.email}</p>
               <span className="mt-3 inline-block rounded-full bg-violet-500/10 px-2.5 py-1 text-[10px] text-violet-400">
-                {profile.role}
+                {user?.company || "Workspace"}
               </span>
             </div>
 
