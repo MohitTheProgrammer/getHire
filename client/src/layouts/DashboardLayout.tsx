@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
+
 import Sidebar from "../components/Sidebar";
 import Topbar from "../components/Topbar";
 
@@ -8,7 +9,7 @@ export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[#09090b] text-zinc-100">
+    <div className="flex min-h-screen bg-[var(--background)] text-[var(--text-primary)] transition-colors duration-200">
       <Sidebar
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}

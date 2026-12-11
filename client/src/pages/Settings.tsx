@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   User,
   Building2,
@@ -7,7 +7,24 @@ import {
   ShieldCheck,
   Save,
   Camera,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
+
+import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
+
+import {
+  getSettings,
+  updateProfile as saveProfile,
+  updateSettings as saveSettings,
+  changePassword,
+  type SettingsUser,
+  type CompanyDetails,
+  type UserPreferences,
+  type UserNotifications,
+} from "../services/settingsService";
 
 type SettingsTab =
   | "profile"
@@ -27,39 +44,55 @@ const tabs = [
 const inputClass =
   "mt-2 w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-white outline-none transition placeholder:text-zinc-600 focus:border-violet-500";
 
+const defaultCompany: CompanyDetails = {
+  website: "",
+  industry: "",
+  size: "1-10 employees",
+  location: "",
+};
+
+const defaultPreferences: UserPreferences = {
+  language: "English",
+  timezone: "Asia/Kolkata",
+  dateFormat: "DD/MM/YYYY",
+  theme: "Dark",
+};
+
+const defaultNotifications: UserNotifications = {
+  newApplications: true,
+  interviewReminders: true,
+  candidateUpdates: true,
+  productUpdates: false,
+  emailNotifications: true,
+};
+
 const Settings = () => {
+  const { updateUser } = useAuth();
+  const { setTheme } = useTheme();
+
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const [profile, setProfile] = useState({
-    name: "Alex Morgan",
-    email: "alex@company.com",
-    phone: "+91 98765 43210",
-    role: "Recruitment Manager",
+    name: "",
+    email: "",
+    phone: "",
+    jobTitle: "",
+    company: "",
   });
 
-  const [company, setCompany] = useState({
-    name: "Acme Technologies",
-    website: "https://example.com",
-    industry: "Information Technology",
-    size: "11-50 employees",
-    location: "New Delhi, India",
-  });
+  const [companyDetails, setCompanyDetails] =
+    useState<CompanyDetails>(defaultCompany);
 
-  const [preferences, setPreferences] = useState({
-    language: "English",
-    timezone: "Asia/Kolkata",
-    dateFormat: "DD/MM/YYYY",
-    theme: "Dark",
-  });
+  const [preferences, setPreferences] =
+    useState<UserPreferences>(defaultPreferences);
 
-  const [notifications, setNotifications] = useState({
-    newApplications: true,
-    interviewReminders: true,
-    candidateUpdates: true,
-    productUpdates: false,
-    emailNotifications: true,
-  });
+  const [notifications, setNotifications] =
+    useState<UserNotifications>(defaultNotifications);
 
   const [passwords, setPasswords] = useState({
     current: "",
@@ -67,44 +100,187 @@ const Settings = () => {
     confirm: "",
   });
 
-  const handleSave = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        setLoading(true);
+        setError("");
 
-    if (activeTab === "security" && passwords.next !== passwords.confirm) {
-      alert("New password and confirmation do not match.");
-      return;
-    }
+        const user: SettingsUser = await getSettings();
 
-    if (
-      activeTab === "security" &&
-      passwords.next.length > 0 &&
-      passwords.next.length < 8
-    ) {
-      alert("Your new password must contain at least 8 characters.");
-      return;
-    }
+        setProfile({
+          name: user.name ?? "",
+          email: user.email ?? "",
+          phone: user.phone ?? "",
+          jobTitle: user.jobTitle ?? "",
+          company: user.company ?? "",
+        });
 
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 3000);
+        setCompanyDetails({
+          ...defaultCompany,
+          ...user.companyDetails,
+        });
+
+        setPreferences({
+          ...defaultPreferences,
+          ...user.preferences,
+        });
+
+        setNotifications({
+          ...defaultNotifications,
+          ...user.notifications,
+        });
+      } catch (err) {
+        setError(getErrorMessage(err, "Unable to load your settings."));
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    void loadSettings();
+  }, []);
+
+  const getErrorMessage = (err: unknown, fallback: string) => {
+    const apiError = err as {
+      response?: {
+        data?: {
+          message?: string;
+        };
+      };
+    };
+
+    return apiError.response?.data?.message || fallback;
   };
 
-  const updateProfile = (field: keyof typeof profile, value: string) => {
+  const updateProfileField = (field: keyof typeof profile, value: string) => {
     setProfile((previous) => ({ ...previous, [field]: value }));
   };
 
-  const updateCompany = (field: keyof typeof company, value: string) => {
-    setCompany((previous) => ({ ...previous, [field]: value }));
+  const updateCompanyField = (field: keyof CompanyDetails, value: string) => {
+    setCompanyDetails((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
   };
 
-  const updatePreference = (field: keyof typeof preferences, value: string) => {
-    setPreferences((previous) => ({ ...previous, [field]: value }));
+  const updatePreference = (field: keyof UserPreferences, value: string) => {
+    setPreferences((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
   };
 
-  const toggleNotification = (field: keyof typeof notifications) => {
+  const toggleNotification = (field: keyof UserNotifications) => {
     setNotifications((previous) => ({
       ...previous,
       [field]: !previous[field],
     }));
+  };
+
+  const handleSave = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    setSaving(true);
+    setSaved(false);
+    setError("");
+    setSuccess("");
+
+    try {
+      if (activeTab === "profile") {
+        const updatedUser = await saveProfile(profile);
+
+        updateUser(updatedUser);
+
+        setProfile({
+          name: updatedUser.name ?? "",
+          email: updatedUser.email ?? "",
+          phone: updatedUser.phone ?? "",
+          jobTitle: updatedUser.jobTitle ?? "",
+          company: updatedUser.company ?? "",
+        });
+      }
+
+      if (activeTab === "company") {
+        const [updatedSettings, updatedUser] = await Promise.all([
+          saveSettings({ companyDetails }),
+          saveProfile({
+            name: profile.name,
+            email: profile.email,
+            phone: profile.phone,
+            jobTitle: profile.jobTitle,
+            company: profile.company,
+          }),
+        ]);
+
+        setCompanyDetails({
+          ...defaultCompany,
+          ...updatedSettings.companyDetails,
+        });
+
+        updateUser({
+          ...updatedUser,
+          ...updatedSettings,
+        });
+      }
+
+      if (activeTab === "preferences") {
+        const updatedSettings = await saveSettings({ preferences });
+
+        setPreferences({
+          ...defaultPreferences,
+          ...updatedSettings.preferences,
+        });
+
+        updateUser({ preferences: updatedSettings.preferences });
+
+        // Apply the selected theme immediately after saving.
+        setTheme(updatedSettings.preferences.theme);
+      }
+
+      if (activeTab === "notifications") {
+        const updatedSettings = await saveSettings({ notifications });
+
+        setNotifications({
+          ...defaultNotifications,
+          ...updatedSettings.notifications,
+        });
+
+        updateUser({ notifications: updatedSettings.notifications });
+      }
+
+      if (activeTab === "security") {
+        if (!passwords.current || !passwords.next || !passwords.confirm) {
+          throw new Error("Please fill in all password fields.");
+        }
+
+        if (passwords.next !== passwords.confirm) {
+          throw new Error("New password and confirmation do not match.");
+        }
+
+        if (passwords.next.length < 8) {
+          throw new Error("New password must contain at least 8 characters.");
+        }
+
+        await changePassword(passwords.current, passwords.next);
+
+        setPasswords({
+          current: "",
+          next: "",
+          confirm: "",
+        });
+      }
+
+      setSaved(true);
+      setSuccess(
+        activeTab === "security"
+          ? "Password changed successfully."
+          : "Changes saved successfully.",
+      );
+    } catch (err) {
+      setError(getErrorMessage(err, "Something went wrong. Please try again."));
+    } finally {
+      setSaving(false);
+    }
   };
 
   const renderField = (
@@ -176,6 +352,28 @@ const Settings = () => {
     </div>
   );
 
+  if (loading) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <Loader2 className="animate-spin text-violet-400" size={30} />
+      </div>
+    );
+  }
+
+  if (error && !profile.name) {
+    return (
+      <div className="rounded-2xl border border-zinc-800 bg-[#111114] p-8">
+        <p className="text-sm text-red-400">{error}</p>
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-4 rounded-xl bg-violet-600 px-4 py-2 text-sm text-white"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-10">
       <div>
@@ -199,7 +397,13 @@ const Settings = () => {
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setError("");
+                    setSuccess("");
+                    setSaved(false);
+                  }}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm transition ${
                     active
                       ? "bg-violet-500/10 text-violet-300"
@@ -230,39 +434,42 @@ const Settings = () => {
               <div className="flex items-center gap-4">
                 <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-500/15 text-xl font-semibold text-violet-300">
                   {profile.name
-                    .split(" ")
+                    .split(/\s+/)
+                    .filter(Boolean)
                     .map((part) => part[0])
                     .join("")
-                    .slice(0, 2)}
+                    .slice(0, 2)
+                    .toUpperCase()}
                 </div>
+
                 <div>
                   <p className="font-medium text-white">{profile.name}</p>
                   <p className="mt-1 text-xs text-zinc-500">Profile avatar</p>
                   <p className="mt-1 flex items-center gap-1 text-xs text-violet-400">
                     <Camera size={12} />
-                    Avatar upload coming with backend integration
+                    Avatar upload coming later
                   </p>
                 </div>
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
                 {renderField("Full name", profile.name, (v) =>
-                  updateProfile("name", v),
+                  updateProfileField("name", v),
                 )}
                 {renderField(
                   "Email address",
                   profile.email,
-                  (v) => updateProfile("email", v),
+                  (v) => updateProfileField("email", v),
                   "email",
                 )}
                 {renderField(
                   "Phone number",
                   profile.phone,
-                  (v) => updateProfile("phone", v),
+                  (v) => updateProfileField("phone", v),
                   "tel",
                 )}
-                {renderField("Job title", profile.role, (v) =>
-                  updateProfile("role", v),
+                {renderField("Job title", profile.jobTitle, (v) =>
+                  updateProfileField("jobTitle", v),
                 )}
               </div>
             </div>
@@ -278,21 +485,21 @@ const Settings = () => {
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">
-                {renderField("Company name", company.name, (v) =>
-                  updateCompany("name", v),
+                {renderField("Company name", profile.company, (v) =>
+                  updateProfileField("company", v),
                 )}
                 {renderField(
                   "Website",
-                  company.website,
-                  (v) => updateCompany("website", v),
+                  companyDetails.website,
+                  (v) => updateCompanyField("website", v),
                   "url",
                 )}
-                {renderField("Industry", company.industry, (v) =>
-                  updateCompany("industry", v),
+                {renderField("Industry", companyDetails.industry, (v) =>
+                  updateCompanyField("industry", v),
                 )}
                 {renderSelect(
                   "Company size",
-                  company.size,
+                  companyDetails.size,
                   [
                     "1-10 employees",
                     "11-50 employees",
@@ -300,10 +507,10 @@ const Settings = () => {
                     "201-500 employees",
                     "500+ employees",
                   ],
-                  (v) => updateCompany("size", v),
+                  (v) => updateCompanyField("size", v),
                 )}
-                {renderField("Location", company.location, (v) =>
-                  updateCompany("location", v),
+                {renderField("Location", companyDetails.location, (v) =>
+                  updateCompanyField("location", v),
                 )}
               </div>
             </div>
@@ -423,24 +630,41 @@ const Settings = () => {
                 )}
               </div>
 
-              <p className="text-xs text-amber-400">
-                Password changes are a frontend demonstration only. Real
-                password updates require authenticated backend APIs.
+              <p className="text-xs text-zinc-500">
+                Your current password is required to authorize this change.
               </p>
+            </div>
+          )}
+
+          {(error || success) && (
+            <div
+              className={`mt-6 flex items-center gap-2 rounded-xl border p-3 text-sm ${
+                error
+                  ? "border-red-500/20 bg-red-500/10 text-red-400"
+                  : "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+              }`}
+            >
+              {error ? <AlertCircle size={17} /> : <CheckCircle2 size={17} />}
+              {error || success}
             </div>
           )}
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-5">
             <p className="text-xs text-emerald-400">
-              {saved ? "Changes saved in this session." : ""}
+              {saved ? "All changes have been saved." : ""}
             </p>
 
             <button
               type="submit"
-              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-violet-500"
+              disabled={saving}
+              className="flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Save size={16} />
-              Save changes
+              {saving ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Save size={16} />
+              )}
+              {saving ? "Saving..." : "Save changes"}
             </button>
           </div>
         </form>

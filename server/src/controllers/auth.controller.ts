@@ -149,12 +149,17 @@ export async function getMe(req: Request, res: Response): Promise<void> {
     res.status(200).json({
       success: true,
       user: {
-        id: user._id,
+        id: user._id.toString(),
         name: user.name,
         email: user.email,
+        phone: user.phone,
+        jobTitle: user.jobTitle,
         company: user.company,
         role: user.role,
         avatar: user.avatar,
+        companyDetails: user.companyDetails,
+        preferences: user.preferences,
+        notifications: user.notifications,
       },
     });
   } catch (error) {
@@ -166,7 +171,6 @@ export async function getMe(req: Request, res: Response): Promise<void> {
     });
   }
 }
-
 
 const allowedPreferences = [
   "language",
@@ -213,10 +217,7 @@ export async function updateProfile(
     }
 
     if (email !== undefined) {
-      if (
-        typeof email !== "string" ||
-        !/^\S+@\S+\.\S+$/.test(email.trim())
-      ) {
+      if (typeof email !== "string" || !/^\S+@\S+\.\S+$/.test(email.trim())) {
         res.status(400).json({
           success: false,
           message: "Please provide a valid email",
@@ -371,8 +372,7 @@ export async function updateSettings(
             return;
           }
 
-          updates[`companyDetails.${field}`] =
-            companyDetails[field].trim();
+          updates[`companyDetails.${field}`] = companyDetails[field].trim();
         }
       }
     }
@@ -550,10 +550,7 @@ export async function changePassword(
       return;
     }
 
-    const matches = await bcrypt.compare(
-      currentPassword,
-      user.password,
-    );
+    const matches = await bcrypt.compare(currentPassword, user.password);
 
     if (!matches) {
       res.status(400).json({

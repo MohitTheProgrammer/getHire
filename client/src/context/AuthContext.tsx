@@ -9,25 +9,38 @@ import {
 
 import api from "../services/api";
 
+import type {
+  CompanyDetails,
+  UserPreferences,
+  UserNotifications,
+  SettingsUser,
+} from "../services/settingsService";
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  phone: string;
+  jobTitle: string;
   company: string;
   role: "admin" | "recruiter";
   avatar: string;
+  companyDetails?: CompanyDetails;
+  preferences?: UserPreferences;
+  notifications?: UserNotifications;
 }
 
 interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
   isAuthenticated: boolean;
+  updateUser: (updatedUser: Partial<AuthUser>) => void;
   login: (email: string, password: string) => Promise<void>;
   register: (
     name: string,
     email: string,
     password: string,
-    company: string
+    company: string,
   ) => Promise<void>;
   logout: () => void;
 }
@@ -54,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       try {
-        const response = await api.get<{ user: AuthUser }>("/auth/me");
+        const response = await api.get<{ user: SettingsUser }>("/auth/me");
         setUser(response.data.user);
       } catch {
         localStorage.removeItem("gethire_token");
@@ -66,6 +79,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     void loadUser();
   }, []);
+
+  const updateUser = (updatedUser: Partial<AuthUser>) => {
+    setUser((previous) =>
+      previous ? { ...previous, ...updatedUser } : previous,
+    );
+  };
 
   const login = async (email: string, password: string) => {
     const response = await api.post<AuthResponse>("/auth/login", {
@@ -81,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     name: string,
     email: string,
     password: string,
-    company: string
+    company: string,
   ) => {
     const response = await api.post<AuthResponse>("/auth/register", {
       name,
@@ -105,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         loading,
         isAuthenticated: Boolean(user),
+        updateUser,
         login,
         register,
         logout,

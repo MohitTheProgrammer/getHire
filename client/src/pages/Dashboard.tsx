@@ -73,19 +73,20 @@ function StatCard({
   bg: string;
 }) {
   return (
-    <div className="rounded-xl border border-zinc-800 bg-[#111114] p-5 transition hover:border-zinc-700">
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors duration-200 hover:border-[var(--text-muted)]">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-zinc-400">{title}</p>
+        <p className="text-sm text-[var(--text-secondary)]">{title}</p>
+
         <div className={`rounded-lg p-2.5 ${bg} ${color}`}>
           <Icon size={19} />
         </div>
       </div>
 
-      <h3 className="mt-5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+      <h3 className="mt-5 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
         {value.toLocaleString()}
       </h3>
 
-      <p className="mt-2 text-xs text-zinc-500">Current total</p>
+      <p className="mt-2 text-xs text-[var(--text-muted)]">Current total</p>
     </div>
   );
 }
@@ -252,7 +253,7 @@ export default function Dashboard() {
       {/* Welcome */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="mb-2 text-sm text-zinc-500">
+          <p className="mb-2 text-sm text-[var(--text-muted)]">
             {new Date().toLocaleDateString("en-IN", {
               weekday: "long",
               day: "numeric",
@@ -261,12 +262,12 @@ export default function Dashboard() {
             })}
           </p>
 
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {getGreeting()}, {user?.name?.split(" ")[0] || "there"}
             <span className="ml-2">👋</span>
           </h1>
 
-          <p className="mt-2 text-sm text-zinc-400">
+          <p className="mt-2 text-sm text-[var(--text-secondary)]">
             Here's what's happening with your recruitment today.
           </p>
         </div>
@@ -296,10 +297,12 @@ export default function Dashboard() {
 
       {/* Hiring overview and recent activity */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-        <div className="rounded-xl border border-zinc-800 bg-[#111114] p-5 xl:col-span-2">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 xl:col-span-2">
           <div>
-            <h2 className="font-semibold text-white">Hiring overview</h2>
-            <p className="mt-1 text-xs text-zinc-500">
+            <h2 className="font-semibold text-[var(--text-primary)]">
+              Hiring overview
+            </h2>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Candidate distribution across recruitment stages
             </p>
           </div>
@@ -308,11 +311,15 @@ export default function Dashboard() {
             {hiringPipeline.map((stage) => (
               <div key={stage.name}>
                 <div className="mb-2 flex items-center justify-between text-sm">
-                  <span className="text-zinc-300">{stage.name}</span>
-                  <span className="text-zinc-500">{stage.count}</span>
+                  <span className="text-[var(--text-secondary)]">
+                    {stage.name}
+                  </span>
+                  <span className="text-[var(--text-muted)]">
+                    {stage.count}
+                  </span>
                 </div>
 
-                <div className="h-2 overflow-hidden rounded-full bg-zinc-800">
+                <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-hover)]">
                   <div
                     className={`h-full rounded-full ${stage.color} transition-all`}
                     style={{ width: `${stage.percentage}%` }}
@@ -322,17 +329,19 @@ export default function Dashboard() {
             ))}
 
             {candidates.length === 0 && (
-              <p className="py-5 text-center text-sm text-zinc-500">
+              <p className="py-5 text-center text-sm text-[var(--text-muted)]">
                 Add candidates to see your hiring pipeline.
               </p>
             )}
           </div>
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-[#111114] p-5">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
           <div>
-            <h2 className="font-semibold text-white">Recent activity</h2>
-            <p className="mt-1 text-xs text-zinc-500">
+            <h2 className="font-semibold text-[var(--text-primary)]">
+              Recent activity
+            </h2>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Latest candidate and interview records
             </p>
           </div>
@@ -350,13 +359,13 @@ export default function Dashboard() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-zinc-200">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
                       {activity.title}
                     </p>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
                       {activity.detail}
                     </p>
-                    <p className="mt-2 flex items-center gap-1 text-[11px] text-zinc-600">
+                    <p className="mt-2 flex items-center gap-1 text-[11px] text-[var(--text-muted)]">
                       <Clock size={12} />
                       {formatDate(activity.date)}
                     </p>
@@ -366,7 +375,7 @@ export default function Dashboard() {
             })}
 
             {recentActivity.length === 0 && (
-              <p className="py-5 text-center text-sm text-zinc-500">
+              <p className="py-5 text-center text-sm text-[var(--text-muted)]">
                 No recruitment activity yet.
               </p>
             )}
@@ -376,99 +385,109 @@ export default function Dashboard() {
 
       {/* Recent candidates and active jobs */}
       <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-[#111114]">
-          <div className="flex items-center justify-between border-b border-zinc-800 p-5">
+        {/* Recent candidates */}
+        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] p-5">
             <div>
-              <h2 className="font-semibold text-white">Recent candidates</h2>
-              <p className="mt-1 text-xs text-zinc-500">Latest applications</p>
+              <h2 className="font-semibold text-[var(--text-primary)]">
+                Recent candidates
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Latest applications
+              </p>
             </div>
 
             <Link
               to="/candidates"
-              className="flex items-center gap-1 text-xs font-medium text-violet-400 hover:text-violet-300"
+              className="flex items-center gap-1 text-xs font-medium text-violet-500 transition hover:text-violet-400"
             >
               View all <ArrowRight size={14} />
             </Link>
           </div>
 
-          <div className="divide-y divide-zinc-800/80">
+          <div className="divide-y divide-[var(--border)]">
             {recentCandidates.map((candidate) => (
               <div
                 key={candidate.id}
-                className="flex items-center justify-between gap-3 p-4 transition hover:bg-zinc-900/60"
+                className="flex items-center justify-between gap-3 p-4 transition hover:bg-[var(--surface-hover)]"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-300">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-500/15 text-xs font-semibold text-violet-500">
                     {candidate.avatar}
                   </div>
 
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-zinc-200">
+                    <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                       {candidate.name}
                     </p>
-                    <p className="truncate text-xs text-zinc-500">
+                    <p className="truncate text-xs text-[var(--text-muted)]">
                       {candidate.role}
                     </p>
                   </div>
                 </div>
 
-                <span className="shrink-0 rounded-full border border-zinc-700 px-2.5 py-1 text-[10px] text-zinc-400">
+                <span className="shrink-0 rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] text-[var(--text-secondary)]">
                   {candidate.status}
                 </span>
               </div>
             ))}
 
             {recentCandidates.length === 0 && (
-              <p className="p-6 text-center text-sm text-zinc-500">
+              <p className="p-6 text-center text-sm text-[var(--text-muted)]">
                 No candidates added yet.
               </p>
             )}
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-[#111114]">
-          <div className="flex items-center justify-between border-b border-zinc-800 p-5">
+        {/* Active jobs */}
+        <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] p-5">
             <div>
-              <h2 className="font-semibold text-white">Active job openings</h2>
-              <p className="mt-1 text-xs text-zinc-500">
+              <h2 className="font-semibold text-[var(--text-primary)]">
+                Active job openings
+              </h2>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Your current opportunities
               </p>
             </div>
 
             <Link
               to="/jobs"
-              className="flex items-center gap-1 text-xs font-medium text-violet-400 hover:text-violet-300"
+              className="flex items-center gap-1 text-xs font-medium text-violet-500 transition hover:text-violet-400"
             >
               View all <ArrowRight size={14} />
             </Link>
           </div>
 
-          <div className="divide-y divide-zinc-800/80">
+          <div className="divide-y divide-[var(--border)]">
             {recentJobs.map((job) => (
               <div
                 key={job.id}
-                className="flex items-center justify-between gap-3 p-5 transition hover:bg-zinc-900/60"
+                className="flex items-center justify-between gap-3 p-5 transition hover:bg-[var(--surface-hover)]"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-200">
+                  <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                     {job.title}
                   </p>
-                  <p className="mt-2 text-xs text-zinc-500">
+                  <p className="mt-2 text-xs text-[var(--text-muted)]">
                     {job.department} · {job.employmentType}
                   </p>
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <p className="text-lg font-semibold text-white">
+                  <p className="text-lg font-semibold text-[var(--text-primary)]">
                     {job.applicants}
                   </p>
-                  <p className="text-[10px] text-zinc-500">Applicants</p>
+                  <p className="text-[10px] text-[var(--text-muted)]">
+                    Applicants
+                  </p>
                 </div>
               </div>
             ))}
 
             {recentJobs.length === 0 && (
-              <p className="p-6 text-center text-sm text-zinc-500">
+              <p className="p-6 text-center text-sm text-[var(--text-muted)]">
                 No active job openings yet.
               </p>
             )}

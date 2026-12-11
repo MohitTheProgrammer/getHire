@@ -1,6 +1,13 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, X, Users, BriefcaseBusiness, CalendarDays } from "lucide-react";
+import {
+  Search,
+  X,
+  Users,
+  BriefcaseBusiness,
+  CalendarDays,
+} from "lucide-react";
+
 import { useAppData } from "../../context/AppDataContext";
 
 type SearchResult = {
@@ -31,7 +38,7 @@ const GlobalSearch = () => {
           candidate.role,
           candidate.location,
           candidate.status,
-        ].some((value) => value.toLowerCase().includes(search))
+        ].some((value) => value.toLowerCase().includes(search)),
       )
       .map((candidate) => ({
         id: candidate.id,
@@ -43,12 +50,9 @@ const GlobalSearch = () => {
 
     const jobResults: SearchResult[] = jobs
       .filter((job) =>
-        [
-          job.title,
-          job.department,
-          job.location,
-          job.status,
-        ].some((value) => value.toLowerCase().includes(search))
+        [job.title, job.department, job.location, job.status].some((value) =>
+          value.toLowerCase().includes(search),
+        ),
       )
       .map((job) => ({
         id: job.id,
@@ -65,7 +69,7 @@ const GlobalSearch = () => {
           interview.jobTitle,
           interview.interviewer,
           interview.round,
-        ].some((value) => value.toLowerCase().includes(search))
+        ].some((value) => value.toLowerCase().includes(search)),
       )
       .map((interview) => ({
         id: interview.id,
@@ -75,11 +79,10 @@ const GlobalSearch = () => {
         path: "/interviews",
       }));
 
-    return [
-      ...candidateResults,
-      ...jobResults,
-      ...interviewResults,
-    ].slice(0, 8);
+    return [...candidateResults, ...jobResults, ...interviewResults].slice(
+      0,
+      8,
+    );
   }, [query, candidates, jobs, interviews]);
 
   const openResult = (result: SearchResult) => {
@@ -100,13 +103,13 @@ const GlobalSearch = () => {
   return (
     <div className="relative w-full max-w-md">
       <div
-        className={`flex items-center gap-3 rounded-xl border bg-zinc-900/70 px-3 py-2.5 transition ${
+        className={`flex items-center gap-3 rounded-xl border bg-[var(--surface)] px-3 py-2.5 transition ${
           focused
             ? "border-violet-500"
-            : "border-zinc-800 hover:border-zinc-700"
+            : "border-[var(--border)] hover:border-[var(--text-muted)]"
         }`}
       >
-        <Search size={17} className="shrink-0 text-zinc-500" />
+        <Search size={17} className="shrink-0 text-[var(--text-muted)]" />
 
         <input
           value={query}
@@ -123,7 +126,7 @@ const GlobalSearch = () => {
             }
           }}
           placeholder="Search candidates, jobs..."
-          className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-zinc-600"
+          className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
         />
 
         {query && (
@@ -131,13 +134,13 @@ const GlobalSearch = () => {
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear search"
-            className="text-zinc-500 hover:text-white"
+            className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           >
             <X size={15} />
           </button>
         )}
 
-        <kbd className="hidden rounded border border-zinc-700 px-1.5 py-0.5 text-[10px] text-zinc-500 sm:block">
+        <kbd className="hidden rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)] sm:block">
           ESC
         </kbd>
       </div>
@@ -151,9 +154,9 @@ const GlobalSearch = () => {
             onClick={() => setFocused(false)}
           />
 
-          <div className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-zinc-800 bg-[#151518] shadow-2xl">
-            <div className="border-b border-zinc-800 px-4 py-3">
-              <p className="text-xs font-medium text-zinc-500">
+          <div className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+            <div className="border-b border-[var(--border)] px-4 py-3">
+              <p className="text-xs font-medium text-[var(--text-muted)]">
                 SEARCH RESULTS
               </p>
             </div>
@@ -168,22 +171,22 @@ const GlobalSearch = () => {
                       key={`${result.type}-${result.id}`}
                       type="button"
                       onClick={() => openResult(result)}
-                      className="flex w-full items-center gap-3 rounded-lg p-3 text-left transition hover:bg-zinc-800"
+                      className="flex w-full items-center gap-3 rounded-lg p-3 text-left transition hover:bg-[var(--surface-hover)]"
                     >
-                      <div className="rounded-lg bg-violet-500/10 p-2 text-violet-400">
+                      <div className="rounded-lg bg-violet-500/10 p-2 text-violet-500">
                         <Icon size={17} />
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-white">
+                        <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                           {result.title}
                         </p>
-                        <p className="truncate text-xs text-zinc-500">
+                        <p className="truncate text-xs text-[var(--text-muted)]">
                           {result.subtitle}
                         </p>
                       </div>
 
-                      <span className="text-[10px] text-zinc-500">
+                      <span className="text-[10px] text-[var(--text-muted)]">
                         {result.type}
                       </span>
                     </button>
@@ -194,12 +197,12 @@ const GlobalSearch = () => {
               <div className="p-8 text-center">
                 <Search
                   size={22}
-                  className="mx-auto text-zinc-600"
+                  className="mx-auto text-[var(--text-muted)]"
                 />
-                <p className="mt-3 text-sm text-zinc-400">
+                <p className="mt-3 text-sm text-[var(--text-secondary)]">
                   No results found
                 </p>
-                <p className="mt-1 text-xs text-zinc-600">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   Try another name, job title, or keyword.
                 </p>
               </div>

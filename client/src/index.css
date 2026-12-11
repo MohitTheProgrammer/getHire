@@ -1,10 +1,7 @@
-
 @import "tailwindcss";
 
 :root {
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  color: #f4f4f5;
-  background: #09090b;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -14,21 +11,102 @@
   --surface: #111114;
   --surface-hover: #19191f;
   --border: #27272a;
-  --muted: #a1a1aa;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
   --accent: #8b5cf6;
+  --scrollbar: #3f3f46;
+
+  color: var(--text-primary);
+  background: var(--background);
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --background: #f8fafc;
+  --surface: #ffffff;
+  --surface-hover: #f1f5f9;
+  --border: #e2e8f0;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --accent: #7c3aed;
+  --scrollbar: #cbd5e1;
+
+  color-scheme: light;
+}
+
+/* Most existing screens use Tailwind's zinc palette directly. Keep those
+   screens in sync with the selected theme instead of leaving them dark. */
+:root[data-theme="light"] [class*="bg-[#09090b]"],
+:root[data-theme="light"] [class*="bg-[#0e0e11]"],
+:root[data-theme="light"] [class*="bg-zinc-950"] {
+  background-color: var(--background) !important;
+}
+
+:root[data-theme="light"] [class*="bg-[#111114]"],
+:root[data-theme="light"] [class*="bg-[#151518]"],
+:root[data-theme="light"] [class*="bg-[#18181b]"],
+:root[data-theme="light"] [class*="bg-[#1a1a20]"],
+:root[data-theme="light"] [class*="bg-[#1d1d25]"],
+:root[data-theme="light"] [class*="bg-zinc-900"],
+:root[data-theme="light"] [class*="bg-zinc-800"] {
+  background-color: var(--surface) !important;
+}
+
+:root[data-theme="light"] [class*="border-zinc-700"],
+:root[data-theme="light"] [class*="border-zinc-800"] {
+  border-color: var(--border) !important;
+}
+
+:root[data-theme="light"] [class*="text-white"],
+:root[data-theme="light"] [class*="text-zinc-100"],
+:root[data-theme="light"] [class*="text-zinc-200"],
+:root[data-theme="light"] [class*="text-zinc-300"] {
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="light"] [class*="text-zinc-400"],
+:root[data-theme="light"] [class*="text-zinc-500"] {
+  color: var(--text-secondary) !important;
+}
+
+:root[data-theme="light"] [class*="text-zinc-600"],
+:root[data-theme="light"] [class*="text-zinc-700"] {
+  color: var(--text-muted) !important;
+}
+
+/* Preserve contrast for white labels on the app's colored action buttons. */
+:root[data-theme="light"] [class*="bg-violet-"][class*="text-white"],
+:root[data-theme="light"] [class*="bg-violet-"] [class*="text-white"] {
+  color: #fff !important;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  color: var(--text-primary);
+  background: var(--background);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
 }
 
-button, input {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -46,7 +124,7 @@ button {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #3f3f46;
+  background: var(--scrollbar);
   border-radius: 10px;
 }
 

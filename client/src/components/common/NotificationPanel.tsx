@@ -12,11 +12,7 @@ import {
   Info,
 } from "lucide-react";
 
-type NotificationType =
-  | "candidate"
-  | "interview"
-  | "job"
-  | "system";
+type NotificationType = "candidate" | "interview" | "job" | "system";
 
 interface Notification {
   id: string;
@@ -69,13 +65,12 @@ const initialNotifications: Notification[] = [
 
 const NotificationPanel = () => {
   const [open, setOpen] = useState(false);
-  const [notifications, setNotifications] =
-    useState(initialNotifications);
+  const [notifications, setNotifications] = useState(initialNotifications);
 
   const navigate = useNavigate();
 
   const unreadCount = notifications.filter(
-    (notification) => !notification.read
+    (notification) => !notification.read,
   ).length;
 
   const markAllRead = () => {
@@ -83,17 +78,15 @@ const NotificationPanel = () => {
       previous.map((notification) => ({
         ...notification,
         read: true,
-      }))
+      })),
     );
   };
 
   const markRead = (id: string) => {
     setNotifications((previous) =>
       previous.map((notification) =>
-        notification.id === id
-          ? { ...notification, read: true }
-          : notification
-      )
+        notification.id === id ? { ...notification, read: true } : notification,
+      ),
     );
   };
 
@@ -127,7 +120,7 @@ const NotificationPanel = () => {
         onClick={() => setOpen((previous) => !previous)}
         aria-label="Notifications"
         aria-expanded={open}
-        className="relative rounded-xl border border-zinc-800 bg-zinc-900/70 p-2.5 text-zinc-400 transition hover:border-zinc-700 hover:text-white"
+        className="relative rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text-secondary)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
       >
         <Bell size={18} />
 
@@ -147,13 +140,13 @@ const NotificationPanel = () => {
             onClick={() => setOpen(false)}
           />
 
-          <div className="absolute right-0 top-full z-50 mt-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-zinc-800 bg-[#151518] shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 p-4">
+          <div className="absolute right-0 top-full z-50 mt-3 w-[min(360px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[var(--border)] p-4">
               <div>
-                <h3 className="font-semibold text-white">
+                <h3 className="font-semibold text-[var(--text-primary)]">
                   Notifications
                 </h3>
-                <p className="mt-1 text-xs text-zinc-500">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {unreadCount} unread notifications
                 </p>
               </div>
@@ -162,18 +155,18 @@ const NotificationPanel = () => {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close"
-                className="text-zinc-500 hover:text-white"
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X size={17} />
               </button>
             </div>
 
-            <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
               <button
                 type="button"
                 onClick={markAllRead}
                 disabled={unreadCount === 0}
-                className="flex items-center gap-1.5 text-xs text-violet-400 hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1.5 text-xs text-violet-500 hover:text-violet-400 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <CheckCheck size={14} />
                 Mark all as read
@@ -183,7 +176,7 @@ const NotificationPanel = () => {
                 type="button"
                 onClick={clearAll}
                 disabled={notifications.length === 0}
-                className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Trash2 size={13} />
                 Clear all
@@ -195,12 +188,12 @@ const NotificationPanel = () => {
                 <div className="p-9 text-center">
                   <Bell
                     size={24}
-                    className="mx-auto text-zinc-600"
+                    className="mx-auto text-[var(--text-muted)]"
                   />
-                  <p className="mt-3 text-sm text-zinc-400">
+                  <p className="mt-3 text-sm text-[var(--text-secondary)]">
                     You're all caught up
                   </p>
-                  <p className="mt-1 text-xs text-zinc-600">
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
                     New notifications will appear here.
                   </p>
                 </div>
@@ -211,7 +204,7 @@ const NotificationPanel = () => {
                   return (
                     <div
                       key={notification.id}
-                      className={`flex gap-3 border-b border-zinc-800/70 p-4 transition hover:bg-zinc-800/40 ${
+                      className={`flex gap-3 border-b border-[var(--border)] p-4 transition hover:bg-[var(--surface-hover)] ${
                         !notification.read ? "bg-violet-500/[0.04]" : ""
                       }`}
                     >
@@ -220,26 +213,26 @@ const NotificationPanel = () => {
                         onClick={() => openNotification(notification)}
                         className="flex min-w-0 flex-1 gap-3 text-left"
                       >
-                        <div className="mt-0.5 h-fit rounded-lg bg-violet-500/10 p-2 text-violet-400">
+                        <div className="mt-0.5 h-fit rounded-lg bg-violet-500/10 p-2 text-violet-500">
                           <Icon size={16} />
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <p className="truncate text-sm font-medium text-white">
+                            <p className="truncate text-sm font-medium text-[var(--text-primary)]">
                               {notification.title}
                             </p>
 
                             {!notification.read && (
-                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" />
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" />
                             )}
                           </div>
 
-                          <p className="mt-1 text-xs leading-5 text-zinc-500">
+                          <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
                             {notification.description}
                           </p>
 
-                          <p className="mt-2 text-[10px] text-zinc-600">
+                          <p className="mt-2 text-[10px] text-[var(--text-muted)]">
                             {notification.time}
                           </p>
                         </div>
@@ -251,7 +244,7 @@ const NotificationPanel = () => {
                           aria-label="Mark as read"
                           title="Mark as read"
                           onClick={() => markRead(notification.id)}
-                          className="h-fit rounded-md p-1.5 text-zinc-600 hover:bg-zinc-700 hover:text-white"
+                          className="h-fit rounded-md p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
                         >
                           <Check size={14} />
                         </button>
@@ -262,14 +255,14 @@ const NotificationPanel = () => {
               )}
             </div>
 
-            <div className="border-t border-zinc-800 p-3 text-center">
+            <div className="border-t border-[var(--border)] p-3 text-center">
               <button
                 type="button"
                 onClick={() => {
                   setOpen(false);
                   navigate("/settings");
                 }}
-                className="text-xs text-violet-400 hover:text-violet-300"
+                className="text-xs text-violet-500 hover:text-violet-400"
               >
                 Notification preferences
               </button>
