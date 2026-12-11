@@ -1,4 +1,3 @@
-
 import Notification from "../models/Notification.js";
 import User from "../models/User.js";
 
@@ -30,7 +29,15 @@ export async function createNotification({
   try {
     const user = await User.findById(userId).select("notifications");
 
-    if (!user || user.notifications?.[preference] !== true) {
+    if (!user) {
+      return;
+    }
+
+    const notifications = user.get("notifications") as
+      | Record<string, boolean>
+      | undefined;
+
+    if (notifications?.[preference] !== true) {
       return;
     }
 
