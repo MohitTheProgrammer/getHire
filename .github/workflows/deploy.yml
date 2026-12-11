@@ -36,6 +36,8 @@ jobs:
 
       - name: Build frontend
         working-directory: client
+        env:
+          VITE_API_URL: https://gethire-api.onrender.com/api
         run: npm run build
 
       - name: Setup GitHub Pages
