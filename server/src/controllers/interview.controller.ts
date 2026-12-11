@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import Interview from "../models/Interview.js";
 import Candidate from "../models/Candidate.js";
 import Job from "../models/Job.js";
+import { createNotification } from "../utils/createNotification.js";
 
 const interviewStatuses = ["Scheduled", "Completed", "Cancelled"] as const;
 
@@ -207,6 +208,17 @@ export async function createInterview(
     const populatedInterview = await Interview.findById(interview._id)
       .populate("candidateId", "name email role")
       .populate("jobId", "title");
+
+    const candidate = await Candidate.findById(candidateId).select("name");
+
+    await createNotification({
+      userId: req.user!.id,
+      preference: "interviewReminders",
+      title: "Interview scheduled",
+      description: `An interview has been scheduled with ${candidate?.name ?? "a candidate"} for ${round}.`,
+      type: "interview",
+      path: "/interviews",
+    });
 
     res.status(201).json({
       success: true,
@@ -526,9 +538,32 @@ export async function updateInterview(
       return;
     }
 
+    const previousStatus = existingInterview.status;
+
     Object.assign(existingInterview, updates);
 
     await existingInterview.save();
+
+    if (updates.status !== undefined && updates.status !== previousStatus) {
+      const candidate = await Candidate.findById(
+        existingInterview.candidateId,
+      ).select("name");
+
+      const statusMessages = {
+        Scheduled: "Interview scheduled",
+        Completed: "Interview completed",
+        Cancelled: "Interview cancelled",
+      } as const;
+
+      await createNotification({
+        userId: req.user!.id,
+        preference: "interviewReminders",
+        title: statusMessages[existingInterview.status],
+        description: `The interview for ${candidate?.name ?? "a candidate"} has been ${existingInterview.status.toLowerCase()}.`,
+        type: "interview",
+        path: "/interviews",
+      });
+    }
 
     const updatedInterview = await Interview.findById(id)
       .populate("candidateId", "name email role")

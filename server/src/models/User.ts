@@ -21,6 +21,7 @@ const notificationsSchema = new Schema(
     candidateUpdates: { type: Boolean, default: true },
     productUpdates: { type: Boolean, default: false },
     emailNotifications: { type: Boolean, default: true },
+    jobUpdates: { type: Boolean, default: true },
   },
   { _id: false },
 );

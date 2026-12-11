@@ -21,6 +21,7 @@ export interface UserNotifications {
   candidateUpdates: boolean;
   productUpdates: boolean;
   emailNotifications: boolean;
+  jobUpdates: boolean;
 }
 
 export interface SettingsUser {

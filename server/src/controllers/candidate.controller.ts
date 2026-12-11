@@ -2,6 +2,9 @@ import type { Request, Response } from "express";
 import mongoose from "mongoose";
 
 import Candidate from "../models/Candidate.js";
+import Job from "../models/Job.js";
+import Interview from "../models/Interview.js";
+import { createNotification } from "../utils/createNotification.js";
 
 const candidateStatuses = [
   "Applied",
@@ -51,6 +54,19 @@ export async function createCandidate(
       return;
     }
 
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof role !== "string" ||
+      !/^\S+@\S+\.\S+$/.test(email.trim())
+    ) {
+      res.status(400).json({
+        success: false,
+        message: "Please provide a valid name, email and role",
+      });
+      return;
+    }
+
     if (status !== undefined && !candidateStatuses.includes(status)) {
       res.status(400).json({
         success: false,
@@ -95,6 +111,18 @@ export async function createCandidate(
       return;
     }
 
+    if (req.body.jobId !== undefined && req.body.jobId !== null && req.body.jobId !== "") {
+      if (typeof req.body.jobId !== "string" || !mongoose.isValidObjectId(req.body.jobId)) {
+        res.status(400).json({ success: false, message: "Invalid job ID" });
+        return;
+      }
+      const job = await Job.findOne({ _id: req.body.jobId, createdBy: req.user!.id });
+      if (!job) {
+        res.status(400).json({ success: false, message: "Job not found" });
+        return;
+      }
+    }
+
     const candidateData: Record<string, unknown> = {};
 
     for (const field of allowedFields) {
@@ -103,10 +131,20 @@ export async function createCandidate(
       }
     }
 
+    if (candidateData.jobId === "") candidateData.jobId = null;
+
     // Ownership always comes from the authenticated token.
     candidateData.createdBy = req.user!.id;
 
     const candidate = await Candidate.create(candidateData);
+    await createNotification({
+      userId: req.user!.id,
+      preference: "newApplications",
+      title: "New candidate added",
+      description: `${candidate.name} was added to your candidate pipeline.`,
+      type: "candidate",
+      path: "/candidates",
+    });
 
     res.status(201).json({
       success: true,
@@ -274,6 +312,8 @@ export async function updateCandidate(
       }
     }
 
+    if (updates.jobId === "") updates.jobId = null;
+
     if (Object.keys(updates).length === 0) {
       res.status(400).json({
         success: false,
@@ -307,17 +347,65 @@ export async function updateCandidate(
       return;
     }
 
-    const candidate = await Candidate.findOneAndUpdate(
-      {
-        _id: id,
-        createdBy: req.user!.id,
-      },
-      { $set: updates },
-      {
-        new: true,
-        runValidators: true,
-      },
-    );
+    if (updates.email !== undefined &&
+      (typeof updates.email !== "string" || !/^\S+@\S+\.\S+$/.test(updates.email.trim()))) {
+      res.status(400).json({ success: false, message: "Please provide a valid email" });
+      return;
+    }
+
+    if (updates.experience !== undefined &&
+      (!Number.isFinite(Number(updates.experience)) || Number(updates.experience) < 0)) {
+      res.status(400).json({ success: false, message: "Experience must be a non-negative number" });
+      return;
+    }
+
+    if (updates.matchScore !== undefined &&
+      (!Number.isFinite(Number(updates.matchScore)) || Number(updates.matchScore) < 0 || Number(updates.matchScore) > 100)) {
+      res.status(400).json({ success: false, message: "Match score must be between 0 and 100" });
+      return;
+    }
+
+    if (updates.jobId !== undefined && updates.jobId !== null && updates.jobId !== "") {
+      if (typeof updates.jobId !== "string" || !mongoose.isValidObjectId(updates.jobId)) {
+        res.status(400).json({ success: false, message: "Invalid job ID" });
+        return;
+      }
+      const job = await Job.findOne({ _id: updates.jobId, createdBy: req.user!.id });
+      if (!job) {
+        res.status(400).json({ success: false, message: "Job not found" });
+        return;
+      }
+    }
+
+    const existingCandidate = await Candidate.findOne({
+      _id: id,
+      createdBy: req.user!.id,
+    });
+
+    if (!existingCandidate) {
+      res.status(404).json({
+        success: false,
+        message: "Candidate not found",
+      });
+      return;
+    }
+
+    const previousStatus = existingCandidate.status;
+
+    Object.assign(existingCandidate, updates);
+
+    const candidate = await existingCandidate.save();
+
+    if (updates.status !== undefined && updates.status !== previousStatus) {
+      await createNotification({
+        userId: req.user!.id,
+        preference: "candidateUpdates",
+        title: "Candidate status updated",
+        description: `${candidate.name}'s status changed from ${previousStatus} to ${candidate.status}.`,
+        type: "candidate",
+        path: "/candidates",
+      });
+    }
 
     if (!candidate) {
       res.status(404).json({
@@ -378,6 +466,11 @@ export async function deleteCandidate(
       });
       return;
     }
+
+    await Interview.deleteMany({
+      candidateId: candidate._id,
+      createdBy: req.user!.id,
+    });
 
     res.status(200).json({
       success: true,

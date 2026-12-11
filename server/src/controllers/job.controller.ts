@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import Job from "../models/Job.js";
 import Candidate from "../models/Candidate.js";
 import Interview from "../models/Interview.js";
+import { createNotification } from "../utils/createNotification.js";
 
 const jobStatuses = ["Active", "Draft", "Closed"] as const;
 
@@ -131,6 +132,15 @@ export async function createJob(req: Request, res: Response): Promise<void> {
       requirements: requirements ?? [],
       status: status ?? "Draft",
       createdBy: req.user!.id,
+    });
+
+    await createNotification({
+      userId: req.user!.id,
+      preference: "jobUpdates",
+      title: "Job opening created",
+      description: `${job.title} has been added to your job openings.`,
+      type: "job",
+      path: "/jobs",
     });
 
     res.status(201).json({
