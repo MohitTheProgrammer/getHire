@@ -62,6 +62,7 @@ const defaultNotifications: UserNotifications = {
   newApplications: true,
   interviewReminders: true,
   candidateUpdates: true,
+  jobUpdates: true,
   productUpdates: false,
   emailNotifications: true,
 };
